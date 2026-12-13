@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Assistant{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Virtual Assistant</h1>
+        <p class="subtitle">Offline voice and text commands for study tracking, timers, reminders, and quick Q&amp;A.</p>
+    </div>
+    <div class="header-actions">
+        <button type="button" id="voice-toggle-btn" class="btn btn-secondary" aria-pressed="true">Voice Reply: On</button>
+        <form method="POST" action="{{ url_for('assistant_clear') }}">
+            <button type="submit" class="btn btn-secondary">Clear History</button>
+        </form>
+    </div>
+</div>
+
+<div id="timer-bar" class="timer-bar hidden">
+    <div class="timer-info">
+        <span id="timer-label" class="badge">Study Timer</span>
+        <strong id="timer-display">25:00</strong>
+    </div>
+    <button type="button" id="timer-stop-btn" class="btn btn-small btn-primary">Stop Timer</button>
+</div>
+
+<div class="assistant-grid">
+    <section class="panel chat-panel">
+        <div class="panel-header">
+            <h2>Conversation</h2>
+            <span id="mic-status" class="muted-text">Ready</span>
+        </div>
+
+        <div id="chat-messages" class="chat-messages">
+            {% if chat_history %}
+                {% for msg in chat_history %}
+                    <div class="chat-bubble user-bubble">
+                        <span class="bubble-role">You</span>
+                        <p>{{ msg.user_message }}</p>
+                    </div>
+                    <div class="chat-bubble bot-bubble">
+                        <span class="bubble-role">AURA</span>
+                        <p>{{ msg.bot_reply }}</p>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="empty-state" id="empty-chat-note">No messages yet. Type a command or tap a quick command below.</p>
+            {% endif %}
+        </div>
+
+        <div class="quick-commands">
+            <button type="button" class="chip-btn" data-cmd="what time is it">What time is it</button>
+            <button type="button" class="chip-btn" data-cmd="today's date">Today's date</button>
+            <button type="button" class="chip-btn" data-cmd="what is my overall progress">Overall progress</button>
+            <button type="button" class="chip-btn" data-cmd="check physics progress">Physics progress</button>
+            <button type="button" class="chip-btn" data-cmd="pomodoro">Start Pomodoro</button>
+            <button type="button" class="chip-btn" data-cmd="show my reminders">Show reminders</button>
+            <button type="button" class="chip-btn" data-cmd="what is 25% of 400">25% of 400</button>
+            <button type="button" class="chip-btn" data-cmd="study tips">Study tips</button>
+        </div>
+
+        <form id="assistant-form" class="chat-input-row">
+            <input
+                type="text"
+                id="command-input"
+                name="message"
+                placeholder="Type a command (e.g., set a timer for 25 minutes, calculate 45 * 12 + 8)..."
+                autocomplete="off"
+                required
+            >
+            <button type="button" id="mic-btn" class="btn btn-secondary">Mic</button>
+            <button type="submit" id="send-btn" class="btn btn-primary">Send</button>
+        </form>
+    </section>
+
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Reminders</h2>
+        </div>
+
+        <form method="POST" action="{{ url_for('assistant_reminder_add') }}" class="inline-form">
+            <input type="text" name="reminder_text" placeholder="Add a reminder..." required>
+            <button type="submit" class="btn btn-primary">Add</button>
+        </form>
+
+        {% if reminders %}
+            <ul class="reminder-list">
+                {% for rem in reminders %}
+                    <li class="reminder-item {% if rem.is_done == 1 %}done-item{% endif %}">
+                        <div class="reminder-text">
+                            <span>{{ rem.text }}</span>
+                            <small>{{ rem.created_at }}</small>
+                        </div>
+                        <div class="reminder-actions">
+                            <form method="POST" action="{{ url_for('assistant_reminder_toggle', reminder_id=rem.id) }}">
+                                {% if rem.is_done == 1 %}
+                                    <button type="submit" class="btn btn-small btn-secondary">Undo</button>
+                                {% else %}
+                                    <button type="submit" class="btn btn-small btn-secondary">Done</button>
+                                {% endif %}
+                            </form>
+                            <form method="POST" action="{{ url_for('assistant_reminder_delete', reminder_id=rem.id) }}">
+                                <button type="submit" class="btn btn-small btn-danger">Delete</button>
+                            </form>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="empty-state">No reminders saved yet.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='assistant.js') }}"></script>
+{% endblock %}

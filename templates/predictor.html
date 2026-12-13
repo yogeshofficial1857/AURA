@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Marks Predictor{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Marks Predictor</h1>
+        <p class="subtitle">Estimate final exam marks using manual K-Nearest Neighbors (K=5) and Linear Regression.</p>
+    </div>
+</div>
+
+<div class="two-col-grid">
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Enter Student Metrics</h2>
+        </div>
+
+        {% if error_message %}
+            <div class="alert-box">{{ error_message }}</div>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('predictor_page') }}" class="stack-form">
+            <div class="form-group">
+                <label for="current_marks">Current Marks (0 - 100)</label>
+                <input type="number" id="current_marks" name="current_marks" min="0" max="100" step="0.1" value="{{ form_values.current_marks }}" placeholder="e.g., 78" required>
+            </div>
+
+            <div class="form-group">
+                <label for="attendance">Attendance % (0 - 100)</label>
+                <input type="number" id="attendance" name="attendance" min="0" max="100" step="0.1" value="{{ form_values.attendance }}" placeholder="e.g., 85" required>
+            </div>
+
+            <div class="form-group">
+                <label for="study_hours">Study Hours / Day (0 - 24)</label>
+                <input type="number" id="study_hours" name="study_hours" min="0" max="24" step="0.1" value="{{ form_values.study_hours }}" placeholder="e.g., 3.5" required>
+            </div>
+
+            <div class="form-group">
+                <label for="assignment_score">Assignment Score (0 - 100)</label>
+                <input type="number" id="assignment_score" name="assignment_score" min="0" max="100" step="0.1" value="{{ form_values.assignment_score }}" placeholder="e.g., 82" required>
+            </div>
+
+            <div class="form-group">
+                <label for="previous_marks">Previous Test Marks (0 - 100)</label>
+                <input type="number" id="previous_marks" name="previous_marks" min="0" max="100" step="0.1" value="{{ form_values.previous_marks }}" placeholder="e.g., 74" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">Predict Final Marks</button>
+        </form>
+    </section>
+
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Prediction Result</h2>
+        </div>
+
+        {% if latest_result %}
+            <div class="prediction-summary">
+                <div class="pred-stat">
+                    <span>KNN (K=5)</span>
+                    <strong>{{ latest_result.knn_prediction }}%</strong>
+                </div>
+                <div class="pred-stat">
+                    <span>Linear Regression</span>
+                    <strong>{{ latest_result.lr_prediction }}%</strong>
+                </div>
+                <div class="pred-stat highlight-stat">
+                    <span>Average Prediction</span>
+                    <strong>{{ latest_result.avg_prediction }}%</strong>
+                </div>
+            </div>
+
+            <div class="progress-track large-track">
+                <div class="progress-fill" style="width: {{ latest_result.avg_prediction }}%;"></div>
+            </div>
+
+            <div class="result-meta">
+                <p><strong>Performance Level:</strong> <span class="badge badge-solid">{{ latest_result.performance_level }}</span></p>
+                <p><strong>Recommendation:</strong> {{ latest_result.recommendation }}</p>
+            </div>
+        {% else %}
+            <p class="empty-state">Fill in the form and click Predict Final Marks to compute both KNN and Linear Regression estimates.</p>
+            <div class="info-note">
+                <p><strong>How it works:</strong></p>
+                <p>Both algorithms run in pure Python over 25 built-in historical student records. KNN uses scaled Euclidean distance with Selection Sort (K=5), and Linear Regression fits a slope and intercept over a weighted score.</p>
+            </div>
+        {% endif %}
+    </section>
+</div>
+
+<section class="panel">
+    <div class="panel-header">
+        <h2>Prediction History</h2>
+    </div>
+
+    {% if history %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Current</th>
+                        <th>Attendance</th>
+                        <th>Hours/Day</th>
+                        <th>Assignment</th>
+                        <th>Prev Test</th>
+                        <th>KNN</th>
+                        <th>Linear Reg</th>
+                        <th>Average</th>
+                        <th>Level</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in history %}
+                        <tr>
+                            <td>{{ item.current_marks }}</td>
+                            <td>{{ item.attendance }}%</td>
+                            <td>{{ item.study_hours }}</td>
+                            <td>{{ item.assignment_score }}</td>
+                            <td>{{ item.previous_marks }}</td>
+                            <td>{{ item.knn_prediction }}%</td>
+                            <td>{{ item.lr_prediction }}%</td>
+                            <td><strong>{{ item.avg_prediction }}%</strong></td>
+                            <td><span class="badge">{{ item.performance_level }}</span></td>
+                            <td>
+                                <form method="POST" action="{{ url_for('predictor_delete', prediction_id=item.id) }}">
+                                    <button type="submit" class="btn btn-small btn-danger">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty-state">No saved predictions yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

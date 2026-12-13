@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Dashboard</h1>
+        <p class="subtitle">Overview of your subjects, chapter progress, reminders, and predictions.</p>
+    </div>
+    <div class="header-actions">
+        <a href="{{ url_for('report_page') }}" class="btn btn-secondary">Open Study Report</a>
+        <a href="{{ url_for('assistant_page') }}" class="btn btn-primary">Open Assistant</a>
+    </div>
+</div>
+
+<section class="metrics-grid">
+    <div class="metric-card">
+        <span class="metric-label">Total Subjects</span>
+        <strong class="metric-value">{{ stats.total_subjects }}</strong>
+    </div>
+    <div class="metric-card">
+        <span class="metric-label">Total Chapters</span>
+        <strong class="metric-value">{{ stats.total_chapters }}</strong>
+    </div>
+    <div class="metric-card">
+        <span class="metric-label">Done Tasks</span>
+        <strong class="metric-value">{{ stats.done_tasks }}</strong>
+    </div>
+    <div class="metric-card">
+        <span class="metric-label">Pending Tasks</span>
+        <strong class="metric-value">{{ stats.pending_tasks }}</strong>
+    </div>
+    <div class="metric-card">
+        <span class="metric-label">Overall Progress</span>
+        <strong class="metric-value">{{ stats.overall_percent }}%</strong>
+        <div class="progress-track">
+            <div class="progress-fill" style="width: {{ stats.overall_percent }}%;"></div>
+        </div>
+    </div>
+    <div class="metric-card">
+        <span class="metric-label">Latest Marks Prediction</span>
+        {% if latest_pred %}
+            <strong class="metric-value">{{ latest_pred.avg_prediction }}%</strong>
+            <span class="metric-note">{{ latest_pred.performance_level }}</span>
+        {% else %}
+            <strong class="metric-value">--</strong>
+            <span class="metric-note">No predictions yet</span>
+        {% endif %}
+    </div>
+</section>
+
+<div class="two-col-grid">
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Subjects Progress</h2>
+            <a href="{{ url_for('report_page') }}" class="text-link">Manage All</a>
+        </div>
+
+        {% if stats.subjects %}
+            <div class="subject-progress-list">
+                {% for sub in stats.subjects %}
+                    <a href="{{ url_for('subject_detail_page', subject_id=sub.id) }}" class="subject-progress-item">
+                        <div class="subject-progress-top">
+                            <strong>{{ sub.name }}</strong>
+                            <span>{{ sub.completed_chapters }}/{{ sub.total_chapters }} chapters &middot; {{ sub.progress_percent }}%</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" style="width: {{ sub.progress_percent }}%;"></div>
+                        </div>
+                    </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-state">No subjects added yet. Go to Study Report to create your first subject.</p>
+        {% endif %}
+    </section>
+
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Pending Reminders</h2>
+            <a href="{{ url_for('assistant_page') }}" class="text-link">Manage</a>
+        </div>
+
+        {% if pending_reminders %}
+            <ul class="reminder-list">
+                {% for rem in pending_reminders %}
+                    <li class="reminder-item">
+                        <div class="reminder-text">
+                            <span>{{ rem.text }}</span>
+                            <small>{{ rem.created_at }}</small>
+                        </div>
+                        <form method="POST" action="{{ url_for('dashboard_reminder_done', reminder_id=rem.id) }}">
+                            <button type="submit" class="btn btn-small btn-secondary">Done</button>
+                        </form>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="empty-state">All reminders are done.</p>
+        {% endif %}
+    </section>
+</div>
+
+<section class="panel">
+    <div class="panel-header">
+        <h2>Recent Activity</h2>
+    </div>
+
+    {% if recent_activity %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Module</th>
+                        <th>Activity</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for act in recent_activity %}
+                        <tr>
+                            <td><span class="badge">{{ act.source }}</span></td>
+                            <td>{{ act.detail }}</td>
+                            <td class="muted-cell">{{ act.created_at }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty-state">No recent activity recorded yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

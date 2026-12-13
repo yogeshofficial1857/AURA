@@ -1,0 +1,281 @@
+{% extends "base.html" %}
+
+{% block title %}Study Report{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Study Report Manager</h1>
+        <p class="subtitle">Organize subjects, chapters, and custom study checklist columns.</p>
+    </div>
+    {% if selected %}
+        <div class="header-actions">
+            <a href="{{ url_for('report_page') }}" class="btn btn-secondary">All Subjects</a>
+        </div>
+    {% endif %}
+</div>
+
+{% if message %}
+    <div class="notice-box">{{ message }}</div>
+{% endif %}
+
+{% if selected is none %}
+    <div class="two-col-grid">
+        <section class="panel">
+            <div class="panel-header">
+                <h2>Search Subjects &amp; Chapters</h2>
+            </div>
+            <form method="GET" action="{{ url_for('report_page') }}" class="inline-form">
+                <input type="text" name="q" value="{{ query }}" placeholder="Search subject name or chapter title...">
+                <button type="submit" class="btn btn-primary">Search</button>
+                {% if query %}
+                    <a href="{{ url_for('report_page') }}" class="btn btn-secondary">Clear</a>
+                {% endif %}
+            </form>
+        </section>
+
+        <section class="panel">
+            <div class="panel-header">
+                <h2>Add New Subject</h2>
+            </div>
+            <form method="POST" action="{{ url_for('report_add_subject') }}" class="inline-form">
+                <input type="text" name="subject_name" placeholder="e.g., Biology" required>
+                <button type="submit" class="btn btn-primary">Add Subject</button>
+            </form>
+        </section>
+    </div>
+
+    {% if search_results is not none %}
+        <section class="panel">
+            <div class="panel-header">
+                <h2>Search Results for "{{ query }}"</h2>
+            </div>
+
+            <h3>Matching Subjects</h3>
+            {% if search_results.subjects %}
+                <div class="subject-cards-grid">
+                    {% for sub in search_results.subjects %}
+                        <div class="subject-card">
+                            <div class="subject-card-top">
+                                <a href="{{ url_for('subject_detail_page', subject_id=sub.id) }}" class="subject-card-title">{{ sub.name }}</a>
+                                <span class="badge">{{ sub.progress_percent }}%</span>
+                            </div>
+                            <p class="muted-text">{{ sub.completed_chapters }} of {{ sub.total_chapters }} chapters completed</p>
+                            <div class="progress-track">
+                                <div class="progress-fill" style="width: {{ sub.progress_percent }}%;"></div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="empty-state">No subjects matched your search.</p>
+            {% endif %}
+
+            <h3 class="sub-heading">Matching Chapters</h3>
+            {% if search_results.chapters %}
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Subject</th>
+                                <th>Ch. No</th>
+                                <th>Chapter Title</th>
+                                <th>Open</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ch in search_results.chapters %}
+                                <tr>
+                                    <td>{{ ch.subject_name }}</td>
+                                    <td>{{ ch.chapter_number }}</td>
+                                    <td>{{ ch.title }}</td>
+                                    <td>
+                                        <a href="{{ url_for('subject_detail_page', subject_id=ch.subject_id) }}" class="btn btn-small btn-secondary">Open Subject</a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="empty-state">No chapters matched your search.</p>
+            {% endif %}
+        </section>
+    {% endif %}
+
+    <section class="panel">
+        <div class="panel-header">
+            <h2>All Subjects</h2>
+        </div>
+
+        {% if subjects %}
+            <div class="subject-cards-grid">
+                {% for sub in subjects %}
+                    <div class="subject-card">
+                        <div class="subject-card-top">
+                            <a href="{{ url_for('subject_detail_page', subject_id=sub.id) }}" class="subject-card-title">{{ sub.name }}</a>
+                            <span class="badge">{{ sub.progress_percent }}%</span>
+                        </div>
+                        <p class="muted-text">{{ sub.completed_chapters }}/{{ sub.total_chapters }} chapters done &middot; {{ sub.done_tasks }}/{{ sub.total_tasks }} tasks</p>
+                        <div class="progress-track">
+                            <div class="progress-fill" style="width: {{ sub.progress_percent }}%;"></div>
+                        </div>
+                        <div class="subject-card-actions">
+                            <a href="{{ url_for('subject_detail_page', subject_id=sub.id) }}" class="btn btn-small btn-primary">Open Subject</a>
+                            <form method="POST" action="{{ url_for('report_delete_subject', subject_id=sub.id) }}">
+                                <button type="submit" class="btn btn-small btn-danger">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-state">No subjects found. Add a subject above to get started.</p>
+        {% endif %}
+    </section>
+
+{% else %}
+    <section class="panel">
+        <div class="panel-header">
+            <h2>{{ selected.subject.name }}</h2>
+            <form method="POST" action="{{ url_for('report_delete_subject', subject_id=selected.subject.id) }}">
+                <button type="submit" class="btn btn-small btn-danger">Delete Subject</button>
+            </form>
+        </div>
+
+        <div class="metrics-grid compact-metrics">
+            <div class="metric-card">
+                <span class="metric-label">Total Chapters</span>
+                <strong class="metric-value">{{ selected.subject.total_chapters }}</strong>
+            </div>
+            <div class="metric-card">
+                <span class="metric-label">Completed Chapters</span>
+                <strong class="metric-value">{{ selected.subject.completed_chapters }}</strong>
+            </div>
+            <div class="metric-card">
+                <span class="metric-label">Remaining Chapters</span>
+                <strong class="metric-value">{{ selected.subject.remaining_chapters }}</strong>
+            </div>
+            <div class="metric-card">
+                <span class="metric-label">Completion</span>
+                <strong class="metric-value">{{ selected.subject.progress_percent }}%</strong>
+                <div class="progress-track">
+                    <div class="progress-fill" style="width: {{ selected.subject.progress_percent }}%;"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="two-col-grid">
+        <section class="panel">
+            <div class="panel-header">
+                <h2>Add Chapter</h2>
+            </div>
+            <form method="POST" action="{{ url_for('report_add_chapter', subject_id=selected.subject.id) }}" class="inline-form wrap-form">
+                <input type="number" name="chapter_number" min="1" placeholder="No. (auto)" class="small-input">
+                <input type="text" name="chapter_title" placeholder="Chapter title..." required>
+                <button type="submit" class="btn btn-primary">Add Chapter</button>
+            </form>
+        </section>
+
+        <section class="panel">
+            <div class="panel-header">
+                <h2>Add Checklist Column</h2>
+            </div>
+            <form method="POST" action="{{ url_for('report_add_column', subject_id=selected.subject.id) }}" class="inline-form">
+                <input type="text" name="column_name" placeholder="e.g., Extra Book, Mock Test..." required>
+                <button type="submit" class="btn btn-primary">Add Column</button>
+            </form>
+        </section>
+    </div>
+
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Chapter Progress Matrix</h2>
+        </div>
+
+        {% if selected.chapters %}
+            <form method="POST" action="{{ url_for('report_save_progress', subject_id=selected.subject.id) }}">
+                <div class="table-wrap">
+                    <table class="data-table matrix-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Chapter</th>
+                                {% for col in selected.columns %}
+                                    <th class="center-cell">{{ col.name }}</th>
+                                {% endfor %}
+                                <th class="center-cell">Status</th>
+                                <th class="center-cell">Delete</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ch in selected.chapters %}
+                                <tr>
+                                    <td>{{ ch.chapter_number }}</td>
+                                    <td class="chapter-title-cell">{{ ch.title }}</td>
+                                    {% for col in selected.columns %}
+                                        <td class="center-cell">
+                                            <input
+                                                type="checkbox"
+                                                class="check-box"
+                                                name="chk_{{ ch.id }}_{{ col.id }}"
+                                                value="1"
+                                                {% if ch.progress[col.id] == 1 %}checked{% endif %}
+                                            >
+                                        </td>
+                                    {% endfor %}
+                                    <td class="center-cell">
+                                        {% if ch.is_completed %}
+                                            <span class="badge badge-solid">Done</span>
+                                        {% else %}
+                                            <span class="badge">Pending</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="center-cell">
+                                        <button type="submit" form="del-ch-{{ ch.id }}" class="btn btn-small btn-danger">Delete</button>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="save-row">
+                    <button type="submit" class="btn btn-primary">Save Progress</button>
+                </div>
+            </form>
+
+            {% for ch in selected.chapters %}
+                <form id="del-ch-{{ ch.id }}" method="POST" action="{{ url_for('report_delete_chapter', subject_id=selected.subject.id, chapter_id=ch.id) }}"></form>
+            {% endfor %}
+        {% else %}
+            <p class="empty-state">No chapters in this subject yet. Add a chapter above.</p>
+        {% endif %}
+    </section>
+
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Manage Checklist Columns</h2>
+        </div>
+
+        {% if selected.columns %}
+            <div class="column-manage-list">
+                {% for col in selected.columns %}
+                    <div class="column-manage-item">
+                        <form method="POST" action="{{ url_for('report_rename_column', subject_id=selected.subject.id, column_id=col.id) }}" class="inline-form">
+                            <input type="text" name="new_column_name" value="{{ col.name }}" required>
+                            <button type="submit" class="btn btn-small btn-secondary">Rename</button>
+                        </form>
+                        <form method="POST" action="{{ url_for('report_delete_column', subject_id=selected.subject.id, column_id=col.id) }}">
+                            <button type="submit" class="btn btn-small btn-danger">Delete</button>
+                        </form>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-state">No checklist columns defined. Add a column above.</p>
+        {% endif %}
+    </section>
+{% endif %}
+{% endblock %}

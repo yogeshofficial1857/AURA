@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AURA{% endblock %} - AURA Student Virtual Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation">
+
+    <header class="mobile-header">
+        <a href="{{ url_for('home') }}" class="mobile-brand">AURA</a>
+        <label for="nav-toggle" class="menu-btn">Menu</label>
+    </header>
+
+    <label for="nav-toggle" class="nav-backdrop" aria-hidden="true"></label>
+
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-top">
+                <a href="{{ url_for('home') }}" class="brand">
+                    <span class="brand-mark">A</span>
+                    <span class="brand-text">
+                        <strong>AURA</strong>
+                        <small>Student Assistant</small>
+                    </span>
+                </a>
+                <label for="nav-toggle" class="close-btn">Close</label>
+            </div>
+
+            <nav class="nav-links" aria-label="Main navigation">
+                <a href="{{ url_for('home') }}" class="nav-link {% if active_page == 'home' %}active{% endif %}">Dashboard</a>
+                <a href="{{ url_for('assistant_page') }}" class="nav-link {% if active_page == 'assistant' %}active{% endif %}">Assistant</a>
+                <a href="{{ url_for('predictor_page') }}" class="nav-link {% if active_page == 'predictor' %}active{% endif %}">Marks Predictor</a>
+                <a href="{{ url_for('report_page') }}" class="nav-link {% if active_page == 'report' %}active{% endif %}">Study Report</a>
+                <a href="{{ url_for('about_page') }}" class="nav-link {% if active_page == 'about' %}active{% endif %}">About</a>
+            </nav>
+
+            <div class="sidebar-footer">
+                {% if current_student %}
+                    <div class="student-badge">
+                        <p>{{ current_student.full_name }}</p>
+                        <span>{{ current_student.roll_number }} &middot; {{ current_student.department }}</span>
+                    </div>
+                    <form method="POST" action="{{ url_for('logout') }}">
+                        <button type="submit" class="btn btn-small btn-secondary btn-full">Logout</button>
+                    </form>
+                {% else %}
+                    <p>Offline &amp; Local</p>
+                    <span>Flask + SQLite</span>
+                {% endif %}
+            </div>
+        </aside>
+
+        <main class="main-content">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

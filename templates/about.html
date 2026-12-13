@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}About{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>About AURA</h1>
+        <p class="subtitle">AURA Student Virtual Assistant - First-Semester College Project.</p>
+    </div>
+</div>
+
+<section class="panel">
+    <div class="panel-header">
+        <h2>Project Overview</h2>
+    </div>
+    <p class="body-copy">
+        AURA (Student Virtual Assistant) is a lightweight, offline-first web application built to help college students manage syllabus chapters, track study checklists, run timed focus sessions, save reminders, and estimate exam marks without relying on external APIs or complex frameworks.
+    </p>
+</section>
+
+<section class="panel">
+    <div class="panel-header">
+        <h2>Technology Stack</h2>
+    </div>
+    <div class="stack-grid">
+        <div class="stack-item">
+            <strong>Backend</strong>
+            <p>Python 3, Flask, Jinja2 Templates</p>
+        </div>
+        <div class="stack-item">
+            <strong>Database</strong>
+            <p>SQLite3 with Foreign Keys &amp; Cascade Delete</p>
+        </div>
+        <div class="stack-item">
+            <strong>Frontend</strong>
+            <p>HTML5, Custom CSS3, Vanilla JS (Assistant Page)</p>
+        </div>
+        <div class="stack-item">
+            <strong>Algorithms</strong>
+            <p>Manual KNN (K=5, Selection Sort) &amp; Linear Regression</p>
+        </div>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="panel-header">
+        <h2>Project Team</h2>
+    </div>
+    <div class="team-grid">
+        {% for member in team %}
+            <div class="team-card">
+                <strong>{{ member.name }}</strong>
+                <p>{{ member.role }}</p>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

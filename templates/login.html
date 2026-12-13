@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Login - AURA Student Virtual Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth-body">
+    <main class="auth-wrapper">
+        <div class="auth-card">
+            <div class="auth-brand">
+                <span class="brand-mark">A</span>
+                <div>
+                    <h1>AURA</h1>
+                    <p class="subtitle">Student Virtual Assistant</p>
+                </div>
+            </div>
+
+            <div class="auth-intro">
+                <h2>Student Portal Login</h2>
+                <p class="muted-text">Sign in using the Roll Number and password issued by your university or school.</p>
+            </div>
+
+            {% if error_message %}
+                <div class="alert-box">{{ error_message }}</div>
+            {% endif %}
+
+            <form method="POST" action="{{ url_for('login_page') }}" class="stack-form">
+                <div class="form-group">
+                    <label for="roll_number">Roll Number</label>
+                    <input
+                        type="text"
+                        id="roll_number"
+                        name="roll_number"
+                        value="{{ roll_value }}"
+                        placeholder="e.g., 2026CS001"
+                        autocomplete="username"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter institution password"
+                        autocomplete="current-password"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+            </form>
+
+            <div class="demo-creds">
+                <p><strong>University Demo Accounts</strong></p>
+                <div class="demo-grid">
+                    <span>2026CS001 / aura101 (Yogesh)</span>
+                    <span>2026CS002 / aura102 (Kartik)</span>
+                    <span>2026CS003 / aura103 (Gurleen)</span>
+                    <span>2026CS004 / aura104 (Tanu)</span>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
